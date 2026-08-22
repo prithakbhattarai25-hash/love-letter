@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>A Special Question</title>
+  <style>
+    :root{--bg1:#ff9a9e;--bg2:#fad0c4;--card:#ffffffcc;--accent:#e63946}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{display:grid;place-items:center;background:linear-gradient(135deg,var(--bg1),var(--bg2));}
+    .card{width:min(760px,94vw);background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:36px;position:relative;overflow:hidden}
+    header{display:flex;gap:16px;align-items:center}
+    .avatar{width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,#fff4,#ffe);display:grid;place-items:center;font-size:32px}
+    h1{margin:0;font-size:1.6rem;color:#2b2b2b}
+    p.lead{color:#333a;margin:8px 0 18px}
+    .message{background:linear-gradient(180deg,#fff, #fff8);padding:22px;border-radius:12px;border:1px solid rgba(0,0,0,.04);min-height:120px;display:flex;align-items:center;justify-content:center;position:relative}
+    .type{font-size:1.05rem;color:#222;max-width:90%}
+    .controls{display:flex;gap:12px;justify-content:center;margin-top:18px}
+    button{background:var(--accent);color:#fff;border:none;padding:12px 18px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(230,57,70,.18)}
+    button.secondary{background:#fff;color:var(--accent);border:1px solid #ffdede}
+    .small{font-size:.9rem;color:#444;margin-top:12px;text-align:center}
+    .hidden{display:none}
+
+    /* hearts animation */
+    .hearts{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+    .heart{position:absolute;width:28px;height:28px;transform:translate(-50%,-50%) scale(0);opacity:0}
+    .heart::before,.heart::after{content:'';position:absolute;left:50%;top:0;width:50%;height:80%;background:var(--accent);border-radius:50px 50px 0 0;transform-origin:0 100%;}
+    .heart::after{left:0;transform-origin:100% 100%;}
+    .heart.run{animation:rise 1800ms ease-out forwards, pop .45s ease forwards}
+    @keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}50%{transform:translate(-50%,-50%) scale(1.05) rotate(-12deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}}
+    @keyframes rise{0%{transform:translate(var(--x,50%),calc(var(--y,50%) + 20px)) scale(0);opacity:1}100%{transform:translate(calc(var(--x,50%) + 0px),-120px) scale(1);opacity:0}}
+
+    /* responsive */
+    @media (max-width:520px){.card{padding:20px}.avatar{width:56px;height:56px;font-size:26px}.type{font-size:1rem}}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div style="display:flex;gap:16px;align-items:center">
+      <div class="avatar">💌</div>
+      <div>
+        <h1 id="title">For Someone Special</h1>
+        <p class="lead">I've been wanting to share this with you. Click below to open my message.</p>
+      </div>
+    </div>
+
+    <div class="message" aria-live="polite" style="margin-top:18px">
+      <div class="type" id="type">Click "Open" to reveal the message...</div>
+    </div>
+
+    <div class="controls">
+      <button id="openBtn">Open</button>
+      <button class="secondary hidden" id="yesBtn">Yes 💖</button>
+      <button class="secondary hidden" id="noBtn">No</button>
+    </div>
+
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    // Personalize these variables if you want
+    const CRUSH_NAME = "you";
+    const SENDER_NAME = "me";
+    const LINES = [
+      "Hey " + CRUSH_NAME + ",",
+      "I really enjoy every moment I spend with you. Your laugh, your kindness, the way you see the world — it matters to me.",
+      "I like you a lot, and I wanted to ask something honestly...",
+      "Will you be my girlfriend?"
+    ];
+
+    const openBtn = document.getElementById('openBtn');
+    const typeEl = document.getElementById('type');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const hearts = document.getElementById('hearts');
+    const title = document.getElementById('title');
+
+    // Simple typewriter for multiple lines
+    function typeLines(lines, el, cb){
+      el.textContent = '';
+      let i = 0;
+      function nextLine(){
+        if(i >= lines.length){ if(cb) cb(); return; }
+        typeText(lines[i], el, () => { i++; setTimeout(nextLine, 700); });
+      }
+      nextLine();
+    }
+
+    function typeText(text, el, done){
+      el.textContent = '';
+      let j = 0;
+      const speed = 28;
+      const interval = setInterval(()=>{
+        el.textContent = text.slice(0, j+1);
+        j++;
+        if(j >= text.length){ clearInterval(interval); done(); }
+      }, speed);
+    }
+
+    openBtn.addEventListener('click', ()=>{
+      openBtn.disabled = true;
+      openBtn.textContent = 'Opening...';
+      typeLines(LINES, typeEl, ()=>{
+        openBtn.classList.add('hidden');
+        yesBtn.classList.remove('hidden');
+        noBtn.classList.remove('hidden');
+        title.textContent = 'A question for ' + (CRUSH_NAME || 'someone special');
+        // Add run-away effect only after reveal
+        enableNoBtnRunAway();
+      });
+    });
+
+    yesBtn.addEventListener('click', ()=>{
+      // show a warm acceptance message and animate hearts
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      typeEl.textContent = `Yes! ${SENDER_NAME} is so happy 💖`;
+      spawnHearts(16);
+    });
+
+    noBtn.addEventListener('click', ()=>{
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      typeEl.textContent = 'Thank you for Accepting my feelings! 💖 Now when are we going on a Date?';
+    });
+
+    // Make the No button run away from the mouse
+    function enableNoBtnRunAway() {
+      let moveCount = 0;
+      const parent = noBtn.parentElement;
+      noBtn.style.position = 'relative';
+      noBtn.addEventListener('mouseenter', moveNoBtn);
+      noBtn.addEventListener('focus', moveNoBtn);
+      function moveNoBtn() {
+        // Only move if not disabled
+        if (noBtn.disabled) return;
+        moveCount++;
+        // Random position within parent controls
+        const maxX = parent.offsetWidth - noBtn.offsetWidth - 10;
+        const maxY = 10; // small vertical wiggle
+        const x = Math.random() * maxX - (parent.offsetWidth/2 - noBtn.offsetWidth/2);
+        const y = (Math.random() - 0.5) * maxY;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+        // Optional: after many tries, make it even harder
+        if (moveCount > 7) {
+          noBtn.style.transition = 'transform 0.08s';
+        } else {
+          noBtn.style.transition = 'transform 0.18s';
+        }
+      }
+      // Reset position if Yes is clicked
+      yesBtn.addEventListener('click', ()=>{
+        noBtn.style.transform = '';
+      });
+    }
+
+    function spawnHearts(count){
+      for(let i=0;i<count;i++){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        const x = 40 + Math.random()*40; // percent
+        const y = 95 - Math.random()*10; // percent
+        h.style.setProperty('--x', x + '%');
+        h.style.setProperty('--y', y + '%');
+        h.style.left = x + '%';
+        h.style.top = y + '%';
+        hearts.appendChild(h);
+        // staggered run
+        setTimeout(()=>{ h.classList.add('run'); }, i*80);
+        // cleanup
+        setTimeout(()=>{ h.remove(); }, 2500 + i*80);
+      }
+    }
+
+    // Accessibility: allow Enter to open when focused
+    openBtn.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') openBtn.click(); });
+
+  </script>
+</body>
+</html>
