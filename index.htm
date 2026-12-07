@@ -58,14 +58,14 @@
   </main>
 
   <script>
-    // Personalize these variables if you want
+
     const CRUSH_NAME = "you";
     const SENDER_NAME = "me";
     const LINES = [
       "Hey " + CRUSH_NAME + ",",
       "I really enjoy every moment I spend with you. Your laugh, your kindness, the way you see the world — it matters to me.",
       "I like you a lot, and I wanted to ask something honestly...",
-      "Will you be my future wife?"
+      "Will you be my Wife?"
     ];
 
     const openBtn = document.getElementById('openBtn');
@@ -105,16 +105,15 @@
         yesBtn.classList.remove('hidden');
         noBtn.classList.remove('hidden');
         title.textContent = 'A question for ' + (CRUSH_NAME || 'someone special');
-        // Add run-away effect only after reveal
         enableNoBtnRunAway();
       });
     });
 
     yesBtn.addEventListener('click', ()=>{
-      // show a warm acceptance message and animate hearts
+
       yesBtn.disabled = true;
       noBtn.disabled = true;
-      typeEl.textContent = `Yes! ${SENDER_NAME} is so happy 💖`;
+      typeEl.textContent = `Yes! I am so happy 💖`;
       spawnHearts(16);
     });
 
@@ -123,8 +122,6 @@
       noBtn.disabled = true;
       typeEl.textContent = 'Thank you for Accepting my feelings! 💖 Now when are we going on a Date?';
     });
-
-    // Make the No button run away from the mouse
     function enableNoBtnRunAway() {
       let moveCount = 0;
       const parent = noBtn.parentElement;
@@ -132,23 +129,19 @@
       noBtn.addEventListener('mouseenter', moveNoBtn);
       noBtn.addEventListener('focus', moveNoBtn);
       function moveNoBtn() {
-        // Only move if not disabled
         if (noBtn.disabled) return;
         moveCount++;
-        // Random position within parent controls
         const maxX = parent.offsetWidth - noBtn.offsetWidth - 10;
-        const maxY = 10; // small vertical wiggle
+        const maxY = 10; 
         const x = Math.random() * maxX - (parent.offsetWidth/2 - noBtn.offsetWidth/2);
         const y = (Math.random() - 0.5) * maxY;
         noBtn.style.transform = `translate(${x}px, ${y}px)`;
-        // Optional: after many tries, make it even harder
         if (moveCount > 7) {
           noBtn.style.transition = 'transform 0.08s';
         } else {
           noBtn.style.transition = 'transform 0.18s';
         }
       }
-      // Reset position if Yes is clicked
       yesBtn.addEventListener('click', ()=>{
         noBtn.style.transform = '';
       });
@@ -172,7 +165,6 @@
       }
     }
 
-    // Accessibility: allow Enter to open when focused
     openBtn.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') openBtn.click(); });
 
   </script>
